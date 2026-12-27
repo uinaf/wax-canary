@@ -4,6 +4,7 @@ case "$1" in
   unsigned)
     test "$(dist/wax-canary --version)" = "wax-canary $VERSION"
     test "$(dist/wax-canary --version --json)" = "{\"version\":\"$VERSION\"}"
+    test "$(dist/wax-canary --revision)" = "$GITHUB_SHA"
     shasum -a 256 dist/wax-canary
     ;;
   signed)
@@ -22,6 +23,7 @@ case "$1" in
     if engine/wax verify-macos "$file" "$id.other" "$team"; then exit 1; fi
     test "$("$file" --version)" = "wax-canary $VERSION"
     test "$("$file" --version --json)" = "{\"version\":\"$VERSION\"}"
+    test "$("$file" --revision)" = "$GITHUB_SHA"
     shasum -a 256 "$archive" "$file"
     if test -n "${GITHUB_OUTPUT:-}"; then
       printf 'digest=%s\n' "$(shasum -a 256 "$archive" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"

@@ -1,8 +1,10 @@
 namespace canary
 
 priv fn version() -> str { "0.1.0" }
+priv fn revision() -> str { "unversioned" }
 
 priv fn response(args: [str]) -> str {
+    if args == ["--revision"] { return revision() }
     if args == ["--version"] { return "wax-canary ${version()}" }
     if args == ["--version", "--json"] { return "{\"version\":\"${version()}\"}" }
     ""
@@ -11,7 +13,7 @@ priv fn response(args: [str]) -> str {
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
     let text = response(std.os.args())
     if text.is_empty() {
-        std.sys.Stdio.eprintln("Usage: wax-canary --version [--json]")
+        std.sys.Stdio.eprintln("Usage: wax-canary --version [--json] | --revision")
         return 2
     }
     std.sys.Stdio.write_out("$text\n")?
@@ -21,6 +23,11 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError
 test "plain and JSON probes report the same version" {
     assert response(["--version"]) == "wax-canary ${version()}"
     assert std.json.Cursor.new(response(["--version", "--json"])).field("version")?.as_str()? == version()
+}
+
+test "the revision probe takes no arguments" {
+    assert response(["--revision"]) == revision()
+    assert response(["--revision", "--json"]).is_empty()
 }
 
 test "reject incomplete or extra arguments" {

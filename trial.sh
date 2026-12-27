@@ -17,6 +17,11 @@ sha256sum -c SHA256SUMS
 tar -xzf "$archive" wax-canary
 test "$(./wax-canary --version)" = "wax-canary $version"
 test "$(./wax-canary --version --json)" = "{\"version\":\"$version\"}"
+if test -n "${VERSION:-}"; then
+  test "$(./wax-canary --revision)" = "$GITHUB_SHA"
+else
+  test "$(./wax-canary --revision)" = unversioned
+fi
 if test -n "${GITHUB_OUTPUT:-}"; then
   printf 'digest=%s\n' "$(cut -d ' ' -f 1 SHA256SUMS)" >> "$GITHUB_OUTPUT"
 fi
