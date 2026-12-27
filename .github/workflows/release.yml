@@ -79,7 +79,7 @@ jobs:
       - run: mise run verify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: linux-${{ runner.arch }}-${{ github.run_attempt }}
+          name: ${{ github.event_name == 'pull_request' && format('trial-{0}', github.run_attempt) || 'linux' }}-${{ runner.arch }}
           path: |
             dist/*.tar.gz
             dist/SHA256SUMS
@@ -169,7 +169,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: linux-*-${{ github.run_attempt }}
+          pattern: linux-*
           path: release
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -183,7 +183,7 @@ jobs:
       - id: collected
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: collected
+          name: collected-${{ github.run_attempt }}
           path: |
             release/*.tar.gz
             release/SHA256SUMS
