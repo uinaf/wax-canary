@@ -1,0 +1,14 @@
+[tools]
+"github:anomalyco/blood" = "v0.0.23"
+
+[settings]
+lockfile = true
+
+[tasks.verify]
+run = [
+  "blood check",
+  "blood lint",
+  "blood test --release",
+  "blood build --release -o dist/wax-canary",
+  "sh trial.sh",
+]

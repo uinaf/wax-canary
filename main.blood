@@ -1,0 +1,21 @@
+namespace canary
+
+priv fn response(args: [str]) -> str {
+    if args == ["--version"] { "wax-canary 0.1.0" } else { "" }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let text = response(std.os.args())
+    if text.is_empty() {
+        std.sys.Stdio.eprintln("Usage: wax-canary --version")
+        return 2
+    }
+    std.sys.Stdio.write_out("$text\n")?
+    0
+}
+
+test "only the version probe succeeds" {
+    assert response(["--version"]) == "wax-canary 0.1.0"
+    assert response([]).is_empty()
+    assert response(["--version", "extra"]).is_empty()
+}
