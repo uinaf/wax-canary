@@ -16,7 +16,7 @@ jobs:
     if: github.repository_id == '1514157219' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     permissions:
       contents: read
-    uses: uinaf/.github/.github/workflows/plan-cli.yml@afcf0077475a719770c1c652802eb131a31bffcf # v4.21.0
+    uses: uinaf/.github/.github/workflows/plan-cli.yml@aeea0fedf9963552529e6f027f0e23af5f64e3e2 # v4.22.0
 
   rehearsal:
     if: github.event_name == 'push'
@@ -104,7 +104,7 @@ jobs:
           artifact-ids: ${{ needs.build-mac.outputs.artifact }}
           merge-multiple: true
           path: signed
-      - uses: uinaf/.github/.github/actions/sign-macos@afcf0077475a719770c1c652802eb131a31bffcf # v4.21.0
+      - uses: uinaf/.github/.github/actions/sign-macos@aeea0fedf9963552529e6f027f0e23af5f64e3e2 # v4.22.0
         with:
           path: signed/wax-canary
           identifier: dev.uinaf.wax-canary
@@ -138,7 +138,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: uinaf/wax
-          ref: 97d9c1b27fa1ebcfbc2bf6b877e18b503e90d05a # v0.16.0
+          ref: 4f4b099652fa6a0f94e40d80842f1ed2161d84d5 # v0.17.0
           path: engine
           persist-credentials: false
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
@@ -214,7 +214,7 @@ jobs:
       actions: read
       attestations: read
       contents: write
-    uses: uinaf/.github/.github/workflows/publish-cli.yml@afcf0077475a719770c1c652802eb131a31bffcf # v4.21.0
+    uses: uinaf/.github/.github/workflows/publish-cli.yml@aeea0fedf9963552529e6f027f0e23af5f64e3e2 # v4.22.0
     with:
       artifact-id: ${{ needs.collect.outputs.artifact-id }}
       notes-id: ${{ needs.plan.outputs.notes-id }}
@@ -231,7 +231,7 @@ jobs:
     permissions:
       contents: read
       attestations: read
-    uses: uinaf/.github/.github/workflows/inspect-release.yml@afcf0077475a719770c1c652802eb131a31bffcf # v4.21.0
+    uses: uinaf/.github/.github/workflows/inspect-release.yml@aeea0fedf9963552529e6f027f0e23af5f64e3e2 # v4.22.0
     with:
       require-bloodletter: true
       tag: v${{ needs.plan.outputs.version }}
