@@ -16,13 +16,13 @@ An empty history must stop with `unresolved`. Once a release exists, the trial v
 
 ## macOS qualification
 
-The [signing trial](.github/workflows/sign.yml) builds and tests an unsigned arm64 executable on pull requests that change the trial. Only the first eligible push to `main` signs and notarizes the binary on Linux. A fresh Mac verifies the archive with Wax and `codesign`, rejects a different team and identifier, then runs the installed binary.
+The [signing trial](.github/workflows/release.yml) builds and tests an unsigned arm64 executable on pull requests. Only the first eligible push to `main` signs and notarizes the binary on Linux. A fresh Mac verifies the archive with Wax and `codesign`, rejects a different team and identifier, then runs the installed binary.
 
 Keep the signed artifact and run ID. A rerun cannot sign again. Inspect the original job before starting another submission.
 
 ## First release recovery
 
-The [first release](.github/workflows/release.yml) builds both archives from the signed push directly after [the reviewed parent](https://github.com/uinaf/wax-canary/commit/63ddbf458b1da4e8bd2bd02491c8a6f3e229db3a). That same commit must be the release target. Check the Linux and notarized Mac artifacts from that run against the manifest and the published assets.
+The [first release](.github/workflows/release.yml) builds both archives from the signed push directly after [the reviewed parent](https://github.com/uinaf/wax-canary/commit/8f4bf7bc53647c5a95fcc77ae2b072465c5b9792). That same commit must be the release target. Check the Linux and notarized Mac artifacts from that run against the manifest and the published assets.
 
 Expect `inspect` to stop once after `record` succeeds. Check the six intent artifacts, release ID, tag, downloaded bytes and immutable release attestation. Then rerun only the failed `inspect` job. It must verify the same release without repeating any write. Stop if the writer failed or any evidence differs.
 
