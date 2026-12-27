@@ -10,6 +10,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  rehearsal:
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      attestations: read
+    uses: ./.github/workflows/verify.yml
+
   qualify:
     if: github.event.pull_request.base.sha == 'bd43c76e0e13dc69531223261ea6812041d0d61c' || github.event.before == 'bd43c76e0e13dc69531223261ea6812041d0d61c'
     runs-on: ubuntu-24.04
@@ -22,7 +29,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: uinaf/wax
-          ref: 4e0c66dc347b7c036094421582c26f353ebd1748
+          ref: 82f0aafadaf57b467b98615b856c926f82430742
           persist-credentials: false
       - &mise
         uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
@@ -51,7 +58,7 @@ jobs:
       - run: test/first/.blood/first inspect
 
   record:
-    needs: qualify
+    needs: [rehearsal, qualify]
     if: github.repository_id == '1514157219' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'bd43c76e0e13dc69531223261ea6812041d0d61c' && github.run_attempt == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
