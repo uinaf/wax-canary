@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   rehearsal:
-    if: github.event_name == 'push' && github.run_attempt == '1'
+    if: github.event_name == 'push' && (github.run_attempt == '1' || github.event.before != 'bd43c76e0e13dc69531223261ea6812041d0d61c')
     permissions:
       contents: read
       attestations: read
