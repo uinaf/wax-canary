@@ -1,0 +1,27 @@
+set -eu
+test "$(uname -sm)" = "Darwin arm64"
+case "$1" in
+  unsigned)
+    test "$(dist/wax-canary --version)" = 'wax-canary 0.1.0'
+    shasum -a 256 dist/wax-canary
+    ;;
+  signed)
+    archive=payload/wax-canary-0.1.0-macos-arm64.tar.gz
+    test "$(tar -tzf "$archive")" = wax-canary
+    mkdir installed
+    tar -xzf "$archive" -C installed
+    file=installed/wax-canary
+    test -f "$file" && test ! -L "$file"
+    test "$(lipo -archs "$file")" = arm64
+    id=dev.uinaf.wax-canary
+    team=54QY62678F
+    engine/wax verify-macos "$file" "$id" "$team"
+    codesign --verify --strict --all-architectures --check-notarization -R="identifier \"$id\" and anchor apple generic and certificate leaf[subject.OU] = \"$team\" and notarized" "$file"
+    if engine/wax verify-macos "$file" "$id" 0000000000; then exit 1; fi
+    if engine/wax verify-macos "$file" "$id.other" "$team"; then exit 1; fi
+    test "$("$file" --version)" = 'wax-canary 0.1.0'
+    shasum -a 256 "$archive" "$file"
+    printf 'Verified Developer ID, notarization and version. Rejected the wrong team and identifier.\n'
+    ;;
+  *) exit 2 ;;
+esac

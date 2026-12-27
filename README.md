@@ -13,3 +13,9 @@ Run `gh workflow run verify.yml -R uinaf/wax-canary` and open the [run summary](
 The [rehearsal](.github/workflows/rehearse.yml) verifies the pinned release, simulates main pushes against both public histories and runs Wax through the socket lab. It checks the [npm fixture](https://github.com/uinaf/wax-canary-npm) with the shared archive and installation checks. Homebrew installs the original CLI artifact through a temporary formula on Linux.
 
 This trial expects no visible tags or releases. It fails once either repository has a predecessor. A missing release cannot authorize publication.
+
+## macOS qualification
+
+The [signing trial](.github/workflows/sign.yml) builds and tests an unsigned arm64 executable on pull requests that change the trial. Dispatch it from reviewed `main` to sign and notarize the binary on Linux. A fresh Mac verifies the archive with Wax and `codesign`, rejects a different team and identifier, then runs the installed binary.
+
+Keep the signed artifact and run ID. A rerun cannot sign again. Inspect the original job before starting another submission.
