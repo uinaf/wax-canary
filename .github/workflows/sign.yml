@@ -1,0 +1,100 @@
+name: Qualify macOS signing
+on:
+  pull_request:
+    paths:
+      - .github/workflows/sign.yml
+      - trial/macos.sh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canary-sign
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository_id == '1514157219' && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && github.run_attempt == '1'))
+    runs-on: macos-26
+    timeout-minutes: 15
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          version: 2026.12.17
+      - run: blood check
+      - run: blood test --release
+      - run: blood build --release -o dist/wax-canary
+      - run: sh trial/macos.sh unsigned
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-macos-arm64
+          path: dist/wax-canary
+          if-no-files-found: error
+
+  sign:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: release
+      deployment: false
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: signed
+      - uses: uinaf/.github/.github/actions/sign-macos@afcf0077475a719770c1c652802eb131a31bffcf # v4.21.0
+        with:
+          path: signed/wax-canary
+          identifier: dev.uinaf.wax-canary
+          certificate-p12-base64: ${{ secrets.APPLE_DEVELOPER_ID_CERTIFICATE_P12_BASE64 }}
+          certificate-password: ${{ secrets.APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+          notary-key-p8-base64: ${{ secrets.APPLE_NOTARY_API_KEY_P8_BASE64 }}
+          notary-key-id: ${{ vars.APPLE_NOTARY_API_KEY_ID }}
+          notary-issuer-id: ${{ vars.APPLE_NOTARY_API_ISSUER_ID }}
+      - run: chmod 755 signed/wax-canary
+      - run: tar -czf wax-canary-0.1.0-macos-arm64.tar.gz -C signed wax-canary
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notarized-macos-arm64
+          path: wax-canary-0.1.0-macos-arm64.tar.gz
+          if-no-files-found: error
+
+  verify-macos:
+    needs: sign
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: uinaf/wax
+          ref: 97d9c1b27fa1ebcfbc2bf6b877e18b503e90d05a # v0.16.0
+          path: engine
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          version: 2026.12.17
+          working_directory: engine
+      - run: mise run build
+        working-directory: engine
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact }}
+          merge-multiple: true
+          path: payload
+      - run: sh trial/macos.sh signed
