@@ -6,6 +6,8 @@ Run `wax-canary --version` for plain text or `wax-canary --version --json` for a
 
 Run `wax-canary --revision` to compare an installed release with its source commit. Local builds report `unversioned`. Verify the archive attestation separately before trusting the binary.
 
+Use `wax-canary --build-info` to read both `version` and `revision` in a single JSON object.
+
 Run `mise run verify` on Linux. The trial checks both formats on the extracted binary and rejects changed archive bytes. Local rehearsal builds keep the original fixture version. Release builds use the version from Wax.
 
 The [workflow](.github/workflows/verify.yml) has read-only access. Its artifact is an unsigned rehearsal. Signing, notarization and installation from the [isolated tap](https://github.com/uinaf/homebrew-wax-canary) require separate evidence.
