@@ -2,7 +2,9 @@
 
 This public fixture exercises [Wax](https://github.com/uinaf/wax/issues/40) with a small Blood executable.
 
-Run `mise run verify` on Linux. The trial builds the binary, packages it, verifies its checksum and runs the extracted copy. It also checks that a changed archive fails verification.
+Run `wax-canary --version` for plain text or `wax-canary --version --json` for a JSON object with a `version` string.
+
+Run `mise run verify` on Linux. The trial checks both formats on the extracted binary and rejects changed archive bytes. Local rehearsal builds keep the original fixture version. Release builds use the version from Wax.
 
 The [workflow](.github/workflows/verify.yml) has read-only access. Its artifact is an unsigned rehearsal. Signing, notarization and installation from the [isolated tap](https://github.com/uinaf/homebrew-wax-canary) require separate evidence.
 
@@ -14,16 +16,8 @@ The [rehearsal](.github/workflows/rehearse.yml) verifies the pinned release, sim
 
 An empty history must stop with `unresolved`. Once a release exists, the trial verifies its immutable release and signed source. Replaying the released commit must return `skip` without producing a version or notes. A missing release cannot authorize publication.
 
-## macOS qualification
+## Release verification
 
-The [signing trial](.github/workflows/release.yml) builds and tests an unsigned arm64 executable on pull requests. Only the first eligible push to `main` signs and notarizes the binary on Linux. A fresh Mac verifies the archive with Wax and `codesign`, rejects a different team and identifier, then runs the installed binary.
+The [release workflow](.github/workflows/release.yml) tests Linux x64, Linux arm64 and macOS arm64. Pull requests use an unsigned test version. On a release push, a separate job signs and notarizes the Mac binary. A fresh Mac verifies the archive with Wax and `codesign`, rejects a different team and identifier, then runs the installed binary.
 
-Keep the signed artifact and run ID. A rerun cannot sign again. Inspect the original job before starting another submission.
-
-## First release recovery
-
-The [first release](.github/workflows/release.yml) builds both archives from the signed push directly after [the reviewed parent](https://github.com/uinaf/wax-canary/commit/8f4bf7bc53647c5a95fcc77ae2b072465c5b9792). That same commit must be the release target. Check the Linux and notarized Mac artifacts from that run against the manifest and the published assets.
-
-Expect `inspect` to stop once after `record` succeeds. Check the six intent artifacts, release ID, tag, downloaded bytes and immutable release attestation. Then rerun only the failed `inspect` job. It must verify the same release without repeating any write. Stop if the writer failed or any evidence differs.
-
-If a prerequisite fails before `record` starts, check the job history and remote inventories. A retry can only inspect. For a refused write, retain the status, GitHub request ID and error category. Require a separately reviewed change before scheduling a new writer.
+Keep the run ID, plan notes and collected archives. Compare each download with its build artifact and verify its provenance against the signed main commit. If publication is uncertain, inspect the tag, release and assets before taking any further action. Never replay an uncertain write.

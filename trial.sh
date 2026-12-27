@@ -1,7 +1,12 @@
 set -eu
 cd dist
-archive=wax-canary-0.1.0-linux-x64.tar.gz
-test "$(uname -sm)" = 'Linux x86_64'
+case "$(uname -sm)" in
+  'Linux x86_64') arch=x64 ;;
+  'Linux aarch64') arch=arm64 ;;
+  *) exit 1 ;;
+esac
+version=${VERSION:-0.1.0}
+archive=wax-canary-$version-linux-$arch.tar.gz
 tar -czf "$archive" wax-canary
 sha256sum "$archive" > SHA256SUMS
 trial=$(mktemp -d)
@@ -10,10 +15,11 @@ cp "$archive" SHA256SUMS "$trial/"
 cd "$trial"
 sha256sum -c SHA256SUMS
 tar -xzf "$archive" wax-canary
-test "$(./wax-canary --version)" = 'wax-canary 0.1.0'
+test "$(./wax-canary --version)" = "wax-canary $version"
+test "$(./wax-canary --version --json)" = "{\"version\":\"$version\"}"
 if test -n "${GITHUB_OUTPUT:-}"; then
   printf 'digest=%s\n' "$(cut -d ' ' -f 1 SHA256SUMS)" >> "$GITHUB_OUTPUT"
 fi
 printf x >> "$archive"
 if sha256sum -c SHA256SUMS --status; then exit 1; fi
-printf '%s\n' 'Installed wax-canary 0.1.0; rejected a changed archive.'
+printf 'Installed wax-canary %s; rejected a changed archive.\n' "$version"
