@@ -11,14 +11,14 @@ concurrency:
 
 jobs:
   rehearsal:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.run_attempt == '1'
     permissions:
       contents: read
       attestations: read
     uses: ./.github/workflows/verify.yml
 
   qualify:
-    if: github.event.pull_request.base.sha == 'bd43c76e0e13dc69531223261ea6812041d0d61c' || github.event.before == 'bd43c76e0e13dc69531223261ea6812041d0d61c'
+    if: github.event.pull_request.base.sha == 'bd43c76e0e13dc69531223261ea6812041d0d61c' || (github.event.before == 'bd43c76e0e13dc69531223261ea6812041d0d61c' && github.run_attempt == '1')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

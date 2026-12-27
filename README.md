@@ -25,3 +25,5 @@ Keep the signed artifact and run ID. A rerun cannot sign again. Inspect the orig
 The [first release](.github/workflows/release.yml) uses the tested Linux and notarized Mac archives from [the same source](https://github.com/uinaf/wax-canary/commit/4e19c10e20c2214aae813597e8bc7fdf719bd50c). Only the initial push can write.
 
 Expect `inspect` to stop once after `record` succeeds. Check the six intent artifacts, release ID, tag, downloaded bytes and immutable release attestation. Then rerun only the failed `inspect` job. It must verify the same release without repeating any write. Stop if the writer failed or any evidence differs.
+
+If a prerequisite fails before `record` starts, check the job history and remote inventories. A retry can only inspect. Require a separately reviewed change before scheduling a new writer.
