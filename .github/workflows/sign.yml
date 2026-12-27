@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: canary-sign
+  group: canary-sign-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -98,3 +98,17 @@ jobs:
           merge-multiple: true
           path: payload
       - run: sh trial/macos.sh signed
+
+  result:
+    needs: [build, sign, verify-macos]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require the unsigned build
+        if: needs.build.result != 'success'
+        run: "false"
+      - name: Require signing and verification on dispatch
+        if: github.event_name == 'workflow_dispatch' && (needs.sign.result != 'success' || needs.verify-macos.result != 'success')
+        run: "false"
