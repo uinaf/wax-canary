@@ -21,6 +21,7 @@ case "$1" in
     if engine/wax verify-macos "$file" "$id.other" "$team"; then exit 1; fi
     test "$("$file" --version)" = 'wax-canary 0.1.0'
     shasum -a 256 "$archive" "$file"
+    printf 'digest=%s\n' "$(shasum -a 256 "$archive" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
     printf 'Verified Developer ID, notarization and version. Rejected the wrong team and identifier.\n'
     ;;
   *) exit 2 ;;
