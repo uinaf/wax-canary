@@ -11,12 +11,13 @@ for dir in cli package; do
   test "$(git -C "$dir" rev-parse --is-shallow-repository)" = false
   gh api --paginate --slurp "repos/$repo/tags?per_page=100" > "$RUNNER_TEMP/tags.json"
   gh api --paginate --slurp "repos/$repo/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+  git -C "$dir" tag --list | jq -Rs 'split("\n") | map(select(length > 0)) | sort' > "$RUNNER_TEMP/local.json"
+  jq -e -n --slurpfile tags "$RUNNER_TEMP/tags.json" --slurpfile releases "$RUNNER_TEMP/releases.json" \
+    --slurpfile local "$RUNNER_TEMP/local.json" -f cli/trial/inventory.jq >/dev/null
   if jq -e '. == [[]]' "$RUNNER_TEMP/releases.json" >/dev/null; then
     jq -e '. == [[]]' "$RUNNER_TEMP/tags.json" >/dev/null
-    test -z "$(git -C "$dir" tag --list)"
     expected=unresolved
   else
-    jq -e 'flatten | length > 0 and all(.[]; .immutable and .draft == false and .prerelease == false)' "$RUNNER_TEMP/releases.json" >/dev/null
     tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
     [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
     gh release verify "$tag" -R "$repo"
