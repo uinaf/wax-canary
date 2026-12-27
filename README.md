@@ -19,3 +19,11 @@ An empty history must stop with `unresolved`. Once a release exists, the trial v
 The [signing trial](.github/workflows/sign.yml) builds and tests an unsigned arm64 executable on pull requests that change the trial. Dispatch it from reviewed `main` to sign and notarize the binary on Linux. A fresh Mac verifies the archive with Wax and `codesign`, rejects a different team and identifier, then runs the installed binary.
 
 Keep the signed artifact and run ID. A rerun cannot sign again. Inspect the original job before starting another submission.
+
+## First release recovery
+
+The [first release](.github/workflows/release.yml) uses the tested Linux and notarized Mac archives from [the same source](https://github.com/uinaf/wax-canary/commit/4e19c10e20c2214aae813597e8bc7fdf719bd50c). Only the initial push can write.
+
+Expect `inspect` to stop once after `record` succeeds. Check the six intent artifacts, release ID, tag, downloaded bytes and immutable release attestation. Then rerun only the failed `inspect` job. It must verify the same release without repeating any write. Stop if the writer failed or any evidence differs.
+
+If a prerequisite fails before `record` starts, check the job history and remote inventories. A retry can only inspect. Require a separately reviewed change before scheduling a new writer.
