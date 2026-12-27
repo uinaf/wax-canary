@@ -20,6 +20,13 @@ const expected = { VERSION: version, DIGEST: hash };
 const { exports, bin } = verifyArchive(path, name, expected);
 const manifest = JSON.parse(execFileSync("tar", ["-xOzf", path, "package/package.json"]));
 assert.equal(manifest.repository.url, `git+https://github.com/${repo}.git`);
+assert.deepEqual(manifest.publishConfig, { access: "public", registry: "https://registry.npmjs.org/" });
+const report = JSON.parse(execFileSync("npm", [
+  "publish", "--dry-run", "--offline", "--ignore-scripts", "--access", "public", "--json", path,
+]));
+assert.deepEqual(Object.keys(report), [name]);
+assert.equal(report[name].id, `${name}@${version}`);
+assert.equal(report[name].integrity, integrity);
 assert.throws(() => verifyArchive(path, "@uinaf/wax-canary", expected), /Unexpected archive package name/);
 const consumer = mkdtempSync(join(tmpdir(), "wax-smoke-"));
 try {
@@ -29,7 +36,7 @@ try {
   writeFileSync(join(consumer, "package.json"), '{"private":true}');
   execFileSync("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", path], { cwd: consumer });
   await smoke(consumer, name, exports, bin, version);
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `* Offline npm install: \`${name}@${version}\`, SHA-512 \`${hash}\`. Shared checks rejected changed bytes and the wrong name.\n`);
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `* Offline npm publish dry run and install: \`${name}@${version}\`, SHA-512 \`${hash}\`. Shared checks rejected changed bytes and the wrong name.\n`);
 } finally {
   rmSync(consumer, { recursive: true, force: true });
 }
