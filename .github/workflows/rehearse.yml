@@ -54,7 +54,7 @@ jobs:
         run: node tools/scripts/wax.ts install-preview
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Check both empty release histories
+      - name: Check both release histories
         run: bash cli/trial/history.sh
         env:
           GH_TOKEN: ${{ github.token }}
