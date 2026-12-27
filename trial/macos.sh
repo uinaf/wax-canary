@@ -2,11 +2,12 @@ set -eu
 test "$(uname -sm)" = "Darwin arm64"
 case "$1" in
   unsigned)
-    test "$(dist/wax-canary --version)" = 'wax-canary 0.1.0'
+    test "$(dist/wax-canary --version)" = "wax-canary $VERSION"
+    test "$(dist/wax-canary --version --json)" = "{\"version\":\"$VERSION\"}"
     shasum -a 256 dist/wax-canary
     ;;
   signed)
-    archive=payload/wax-canary-0.1.0-macos-arm64.tar.gz
+    archive=payload/wax-canary-$VERSION-macos-arm64.tar.gz
     test "$(tar -tzf "$archive")" = wax-canary
     mkdir installed
     tar -xzf "$archive" -C installed
@@ -19,7 +20,8 @@ case "$1" in
     codesign --verify --strict --all-architectures --check-notarization -R="identifier \"$id\" and anchor apple generic and certificate leaf[subject.OU] = \"$team\" and notarized" "$file"
     if engine/wax verify-macos "$file" "$id" 0000000000; then exit 1; fi
     if engine/wax verify-macos "$file" "$id.other" "$team"; then exit 1; fi
-    test "$("$file" --version)" = 'wax-canary 0.1.0'
+    test "$("$file" --version)" = "wax-canary $VERSION"
+    test "$("$file" --version --json)" = "{\"version\":\"$VERSION\"}"
     shasum -a 256 "$archive" "$file"
     if test -n "${GITHUB_OUTPUT:-}"; then
       printf 'digest=%s\n' "$(shasum -a 256 "$archive" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
