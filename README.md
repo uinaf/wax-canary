@@ -12,7 +12,7 @@ Run `gh workflow run verify.yml -R uinaf/wax-canary` and open the [run summary](
 
 The [rehearsal](.github/workflows/rehearse.yml) verifies the pinned release, simulates main pushes against both public histories and runs Wax through the socket lab. It checks the [npm fixture](https://github.com/uinaf/wax-canary-npm) with the shared archive and installation checks. Homebrew installs the original CLI artifact through a temporary formula on Linux.
 
-This trial expects no visible tags or releases. It fails once either repository has a predecessor. A missing release cannot authorize publication.
+An empty history must stop with `unresolved`. Once a release exists, the trial verifies its immutable release and signed source. Replaying the released commit must return `skip` without producing a version or notes. A missing release cannot authorize publication.
 
 ## macOS qualification
 
