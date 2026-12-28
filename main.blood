@@ -5,6 +5,10 @@ priv fn revision() -> str { "unversioned" }
 priv fn target() -> str { "local" }
 
 priv fn response(args: [str]) -> str {
+    if args == ["--archive"] {
+        if target() == "local" { return "local" }
+        return "wax-canary-${version()}-${target()}.tar.gz"
+    }
     if args == ["--target"] { return target() }
     if args == ["--build-info"] { return "{\"version\":\"${version()}\",\"revision\":\"${revision()}\"}" }
     if args == ["--revision"] { return revision() }
@@ -16,7 +20,7 @@ priv fn response(args: [str]) -> str {
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
     let text = response(std.os.args())
     if text.is_empty() {
-        std.sys.Stdio.eprintln("Usage: wax-canary --version [--json] | --revision | --build-info | --target")
+        std.sys.Stdio.eprintln("Usage: wax-canary --version [--json] | --revision | --build-info | --target | --archive")
         return 2
     }
     std.sys.Stdio.write_out("$text\n")?
@@ -26,6 +30,13 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError
 test "plain and JSON probes report the same version" {
     assert response(["--version"]) == "wax-canary ${version()}"
     assert std.json.Cursor.new(response(["--version", "--json"])).field("version")?.as_str()? == version()
+}
+
+test "the archive probe identifies only stamped releases" {
+    let name = response(["--archive"])
+    if target() == "local" { assert name == "local" }
+    else { assert name == "wax-canary-${version()}-${target()}.tar.gz" }
+    assert response(["--archive", "extra"]).is_empty()
 }
 
 test "the target probe reports the archive platform" {

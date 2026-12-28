@@ -13,6 +13,7 @@ case "$(uname -sm)" in
   *) exit 1 ;;
 esac
 grep -Fx 'priv fn target() -> str { "local" }' main.blood >/dev/null
-sed -e "s/\"0\\.1\\.0\"/\"$VERSION\"/" -e "s/\"unversioned\"/\"$GITHUB_SHA\"/" \
-  -e "s/\"local\"/\"$target\"/" main.blood > main.blood.new
+sed -e "/^priv fn version()/s/\"0\\.1\\.0\"/\"$VERSION\"/" \
+  -e "/^priv fn revision()/s/\"unversioned\"/\"$GITHUB_SHA\"/" \
+  -e "/^priv fn target()/s/\"local\"/\"$target\"/" main.blood > main.blood.new
 mv main.blood.new main.blood

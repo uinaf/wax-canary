@@ -26,6 +26,7 @@ case "$1" in
     test "$("$file" --version --json)" = "{\"version\":\"$VERSION\"}"
     test "$("$file" --revision)" = "$GITHUB_SHA"
     test "$("$file" --target)" = macos-arm64
+    test "$("$file" --archive)" = "${archive##*/}"
     shasum -a 256 "$archive" "$file"
     if test -n "${GITHUB_OUTPUT:-}"; then
       printf 'digest=%s\n' "$(shasum -a 256 "$archive" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"

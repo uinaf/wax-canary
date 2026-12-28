@@ -10,6 +10,8 @@ Use `wax-canary --build-info` to read both `version` and `revision` in a single 
 
 Run `wax-canary --target` to compare the installed binary with its archive platform (`linux-x64`, `linux-arm64` or `macos-arm64`). Unstamped builds report `local`.
 
+Run `wax-canary --archive` to find the release asset to verify for the installed version and platform. Unstamped builds report `local`.
+
 Run `mise run verify` on Linux. The trial checks both formats on the extracted binary and rejects changed archive bytes. Local rehearsal builds keep the original fixture version. Release builds use the version from Wax.
 
 The [workflow](.github/workflows/verify.yml) has read-only access. Its artifact is an unsigned rehearsal. Signing, notarization and installation from the [isolated tap](https://github.com/uinaf/homebrew-wax-canary) require separate evidence.

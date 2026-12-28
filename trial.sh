@@ -19,9 +19,11 @@ test "$(./wax-canary --version)" = "wax-canary $version"
 test "$(./wax-canary --version --json)" = "{\"version\":\"$version\"}"
 test "$(./wax-canary --build-info)" = "{\"version\":\"$version\",\"revision\":\"$(./wax-canary --revision)\"}"
 if test -n "${VERSION:-}"; then
+  test "$(./wax-canary --archive)" = "$archive"
   test "$(./wax-canary --target)" = "linux-$arch"
   test "$(./wax-canary --revision)" = "$GITHUB_SHA"
 else
+  test "$(./wax-canary --archive)" = local
   test "$(./wax-canary --target)" = local
   test "$(./wax-canary --revision)" = unversioned
 fi
