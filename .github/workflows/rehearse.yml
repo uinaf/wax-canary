@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: uinaf/.github
-          ref: aeea0fedf9963552529e6f027f0e23af5f64e3e2 # v4.22.0
+          ref: 04254d95a19eac186ece0efdb58d2ac97a999c91 # v4.22.2
           path: tools
           persist-credentials: false
           sparse-checkout: |
