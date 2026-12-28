@@ -16,7 +16,7 @@ jobs:
     if: github.repository_id == '1514157219' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     permissions:
       contents: read
-    uses: uinaf/.github/.github/workflows/plan-track.yml@09af4e47de9a8131e175eda43a680c28627ea30a # v4.25.0
+    uses: uinaf/.github/.github/workflows/plan-track.yml@298e43ad0ae5538a837fde2d30486e6906e8fb0d # v4.30.0
 
   rehearsal:
     if: github.event_name == 'push'
@@ -214,7 +214,7 @@ jobs:
       actions: read
       attestations: read
       contents: write
-    uses: uinaf/.github/.github/workflows/publish-track.yml@09af4e47de9a8131e175eda43a680c28627ea30a # v4.25.0
+    uses: uinaf/.github/.github/workflows/publish-track.yml@298e43ad0ae5538a837fde2d30486e6906e8fb0d # v4.30.0
     with:
       artifact-id: ${{ needs.collect.outputs.artifact-id }}
       notes-id: ${{ needs.plan.outputs.notes-id }}
