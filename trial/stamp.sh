@@ -6,5 +6,13 @@ test "${#GITHUB_SHA}" = 40
 case "$GITHUB_SHA" in *[!0-9a-f]*) exit 1 ;; esac
 grep -Fx 'priv fn version() -> str { "0.1.0" }' main.blood >/dev/null
 grep -Fx 'priv fn revision() -> str { "unversioned" }' main.blood >/dev/null
-sed -e "s/\"0\\.1\\.0\"/\"$VERSION\"/" -e "s/\"unversioned\"/\"$GITHUB_SHA\"/" main.blood > main.blood.new
+case "$(uname -sm)" in
+  'Linux x86_64') target=linux-x64 ;;
+  'Linux aarch64') target=linux-arm64 ;;
+  'Darwin arm64') target=macos-arm64 ;;
+  *) exit 1 ;;
+esac
+grep -Fx 'priv fn target() -> str { "local" }' main.blood >/dev/null
+sed -e "s/\"0\\.1\\.0\"/\"$VERSION\"/" -e "s/\"unversioned\"/\"$GITHUB_SHA\"/" \
+  -e "s/\"local\"/\"$target\"/" main.blood > main.blood.new
 mv main.blood.new main.blood

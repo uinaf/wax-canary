@@ -2,6 +2,7 @@ set -eu
 test "$(uname -sm)" = "Darwin arm64"
 case "$1" in
   unsigned)
+    test "$(dist/wax-canary --target)" = macos-arm64
     test "$(dist/wax-canary --version)" = "wax-canary $VERSION"
     test "$(dist/wax-canary --version --json)" = "{\"version\":\"$VERSION\"}"
     test "$(dist/wax-canary --revision)" = "$GITHUB_SHA"
@@ -24,6 +25,7 @@ case "$1" in
     test "$("$file" --version)" = "wax-canary $VERSION"
     test "$("$file" --version --json)" = "{\"version\":\"$VERSION\"}"
     test "$("$file" --revision)" = "$GITHUB_SHA"
+    test "$("$file" --target)" = macos-arm64
     shasum -a 256 "$archive" "$file"
     if test -n "${GITHUB_OUTPUT:-}"; then
       printf 'digest=%s\n' "$(shasum -a 256 "$archive" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
