@@ -6,6 +6,7 @@ case "$1" in
     test "$(dist/wax-canary --version)" = "wax-canary $VERSION"
     test "$(dist/wax-canary --version --json)" = "{\"version\":\"$VERSION\"}"
     test "$(dist/wax-canary --revision)" = "$GITHUB_SHA"
+    test "$(dist/wax-canary --archive-url)" = "https://github.com/uinaf/wax-canary/releases/download/v$VERSION/wax-canary-$VERSION-macos-arm64.tar.gz"
     shasum -a 256 dist/wax-canary
     ;;
   signed)
@@ -27,6 +28,7 @@ case "$1" in
     test "$("$file" --revision)" = "$GITHUB_SHA"
     test "$("$file" --target)" = macos-arm64
     test "$("$file" --archive)" = "${archive##*/}"
+    test "$("$file" --archive-url)" = "https://github.com/uinaf/wax-canary/releases/download/v$VERSION/${archive##*/}"
     shasum -a 256 "$archive" "$file"
     if test -n "${GITHUB_OUTPUT:-}"; then
       printf 'digest=%s\n' "$(shasum -a 256 "$archive" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
