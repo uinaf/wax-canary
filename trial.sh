@@ -20,10 +20,12 @@ test "$(./wax-canary --version --json)" = "{\"version\":\"$version\"}"
 test "$(./wax-canary --build-info)" = "{\"version\":\"$version\",\"revision\":\"$(./wax-canary --revision)\"}"
 if test -n "${VERSION:-}"; then
   test "$(./wax-canary --archive)" = "$archive"
+  test "$(./wax-canary --archive-url)" = "https://github.com/uinaf/wax-canary/releases/download/v$version/$archive"
   test "$(./wax-canary --target)" = "linux-$arch"
   test "$(./wax-canary --revision)" = "$GITHUB_SHA"
 else
   test "$(./wax-canary --archive)" = local
+  test "$(./wax-canary --archive-url)" = local
   test "$(./wax-canary --target)" = local
   test "$(./wax-canary --revision)" = unversioned
 fi

@@ -5,9 +5,11 @@ priv fn revision() -> str { "unversioned" }
 priv fn target() -> str { "local" }
 
 priv fn response(args: [str]) -> str {
-    if args == ["--archive"] {
+    if args == ["--archive"] || args == ["--archive-url"] {
         if target() == "local" { return "local" }
-        return "wax-canary-${version()}-${target()}.tar.gz"
+        let file = "wax-canary-${version()}-${target()}.tar.gz"
+        if args == ["--archive"] { return file }
+        return "https://github.com/uinaf/wax-canary/releases/download/v${version()}/$file"
     }
     if args == ["--target"] { return target() }
     if args == ["--build-info"] { return "{\"version\":\"${version()}\",\"revision\":\"${revision()}\"}" }
@@ -20,7 +22,7 @@ priv fn response(args: [str]) -> str {
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
     let text = response(std.os.args())
     if text.is_empty() {
-        std.sys.Stdio.eprintln("Usage: wax-canary --version [--json] | --revision | --build-info | --target | --archive")
+        std.sys.Stdio.eprintln("Usage: wax-canary --version [--json] | --revision | --build-info | --target | --archive | --archive-url")
         return 2
     }
     std.sys.Stdio.write_out("$text\n")?
@@ -37,6 +39,13 @@ test "the archive probe identifies only stamped releases" {
     if target() == "local" { assert name == "local" }
     else { assert name == "wax-canary-${version()}-${target()}.tar.gz" }
     assert response(["--archive", "extra"]).is_empty()
+}
+
+test "only stamped builds identify a release download" {
+    let url = response(["--archive-url"])
+    if target() == "local" { assert url == "local" }
+    else { assert url == "https://github.com/uinaf/wax-canary/releases/download/v${version()}/wax-canary-${version()}-${target()}.tar.gz" }
+    assert response(["--archive-url", "extra"]).is_empty()
 }
 
 test "the target probe reports the archive platform" {

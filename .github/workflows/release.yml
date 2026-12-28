@@ -16,7 +16,7 @@ jobs:
     if: github.repository_id == '1514157219' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     permissions:
       contents: read
-    uses: uinaf/.github/.github/workflows/plan-cli.yml@6d8fb244840f47a4d028283b96ec22b9c96b6bdf # v4.23.0
+    uses: uinaf/.github/.github/workflows/plan-track.yml@09af4e47de9a8131e175eda43a680c28627ea30a # v4.25.0
 
   rehearsal:
     if: github.event_name == 'push'
@@ -214,16 +214,11 @@ jobs:
       actions: read
       attestations: read
       contents: write
-    uses: uinaf/.github/.github/workflows/publish-cli.yml@6d8fb244840f47a4d028283b96ec22b9c96b6bdf # v4.23.0
+    uses: uinaf/.github/.github/workflows/publish-track.yml@09af4e47de9a8131e175eda43a680c28627ea30a # v4.25.0
     with:
       artifact-id: ${{ needs.collect.outputs.artifact-id }}
       notes-id: ${{ needs.plan.outputs.notes-id }}
-      tag: v${{ needs.plan.outputs.version }}
-      checksums: SHA256SUMS
-      archives: &archives |
-        wax-canary-${{ needs.plan.outputs.version }}-linux-arm64.tar.gz
-        wax-canary-${{ needs.plan.outputs.version }}-linux-x64.tar.gz
-        wax-canary-${{ needs.plan.outputs.version }}-macos-arm64.tar.gz
+      binding: ${{ needs.plan.outputs.binding }}
 
   inspect:
     needs: [plan, publish]
@@ -236,4 +231,7 @@ jobs:
       require-bloodletter: true
       tag: v${{ needs.plan.outputs.version }}
       checksums: SHA256SUMS
-      archives: *archives
+      archives: |
+        wax-canary-${{ needs.plan.outputs.version }}-linux-arm64.tar.gz
+        wax-canary-${{ needs.plan.outputs.version }}-linux-x64.tar.gz
+        wax-canary-${{ needs.plan.outputs.version }}-macos-arm64.tar.gz
