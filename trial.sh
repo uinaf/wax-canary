@@ -15,6 +15,13 @@ cp "$archive" SHA256SUMS "$trial/"
 cd "$trial"
 sha256sum -c SHA256SUMS
 tar -xzf "$archive" wax-canary
+help=$(./wax-canary --help)
+test "$help" = "Usage: wax-canary --help | --version [--json] | --revision | --build-info | --target | --archive | --archive-url"
+status=0
+./wax-canary --help extra >out 2>err || status=$?
+test "$status" = 2
+test ! -s out
+test "$(cat err)" = "$help"
 test "$(./wax-canary --version)" = "wax-canary $version"
 test "$(./wax-canary --version --json)" = "{\"version\":\"$version\"}"
 test "$(./wax-canary --build-info)" = "{\"version\":\"$version\",\"revision\":\"$(./wax-canary --revision)\"}"

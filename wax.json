@@ -17,7 +17,7 @@
         "wax-canary-{version}-macos-arm64.tar.gz"
       ],
       "package": "",
-      "destination": ""
+      "destination": "tap"
     }
   ]
 }

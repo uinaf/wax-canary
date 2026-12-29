@@ -3,8 +3,10 @@ namespace canary
 priv fn version() -> str { "0.1.0" }
 priv fn revision() -> str { "unversioned" }
 priv fn target() -> str { "local" }
+priv fn usage() -> str { "Usage: wax-canary --help | --version [--json] | --revision | --build-info | --target | --archive | --archive-url" }
 
 priv fn response(args: [str]) -> str {
+    if args == ["--help"] { return usage() }
     if args == ["--archive"] || args == ["--archive-url"] {
         if target() == "local" { return "local" }
         let file = "wax-canary-${version()}-${target()}.tar.gz"
@@ -22,11 +24,16 @@ priv fn response(args: [str]) -> str {
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
     let text = response(std.os.args())
     if text.is_empty() {
-        std.sys.Stdio.eprintln("Usage: wax-canary --version [--json] | --revision | --build-info | --target | --archive | --archive-url")
+        std.sys.Stdio.eprintln(usage())
         return 2
     }
     std.sys.Stdio.write_out("$text\n")?
     0
+}
+
+test "explicit help succeeds only on its own" {
+    assert response(["--help"]).starts_with("Usage: wax-canary ")
+    assert response(["--help", "extra"]).is_empty()
 }
 
 test "plain and JSON probes report the same version" {
