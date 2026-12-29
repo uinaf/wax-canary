@@ -16,7 +16,7 @@ jobs:
     if: github.repository_id == '1514157219' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     permissions:
       contents: read
-    uses: uinaf/.github/.github/workflows/plan-track.yml@7a0ba879d62cbe0e06d58cb97322d26f79a74f49 # v6.2.0
+    uses: uinaf/.github/.github/workflows/plan-track.yml@26e9a54a10f63b401f495f2ea224440b25d60d89
 
   rehearsal:
     if: github.event_name == 'push'
@@ -214,7 +214,7 @@ jobs:
       actions: read
       attestations: read
       contents: write
-    uses: uinaf/.github/.github/workflows/publish-track.yml@7a0ba879d62cbe0e06d58cb97322d26f79a74f49 # v6.2.0
+    uses: uinaf/.github/.github/workflows/publish-track.yml@26e9a54a10f63b401f495f2ea224440b25d60d89
     with:
       artifact-id: ${{ needs.collect.outputs.artifact-id }}
       notes-id: ${{ needs.plan.outputs.notes-id }}
@@ -242,7 +242,7 @@ jobs:
       id-token: write
       attestations: read
       contents: read
-    uses: uinaf/.github/.github/workflows/update-formula.yml@7a0ba879d62cbe0e06d58cb97322d26f79a74f49 # v6.2.0
+    uses: uinaf/.github/.github/workflows/update-formula.yml@26e9a54a10f63b401f495f2ea224440b25d60d89
     with:
       version: ${{ needs.plan.outputs.version }}
       notes-id: ${{ needs.plan.outputs.notes-id }}
