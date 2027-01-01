@@ -5,7 +5,7 @@ case "$(uname -sm)" in
   'Linux aarch64') arch=arm64 ;;
   *) exit 1 ;;
 esac
-version=${VERSION:-0.1.0}
+version=${VERSION:-$(sed -n 's/^priv fn version() -> str { "\([0-9.]*\)" }$/\1/p' ../main.blood)}
 archive=wax-canary-$version-linux-$arch.tar.gz
 tar -czf "$archive" wax-canary
 sha256sum "$archive" > SHA256SUMS
