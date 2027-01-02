@@ -12,8 +12,15 @@ for dir in cli package; do
   gh api --paginate --slurp "repos/$repo/tags?per_page=100" > "$RUNNER_TEMP/tags.json"
   gh api --paginate --slurp "repos/$repo/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
   git -C "$dir" tag --list | jq -Rs 'split("\n") | map(select(length > 0)) | sort' > "$RUNNER_TEMP/local.json"
-  jq -e -n --slurpfile tags "$RUNNER_TEMP/tags.json" --slurpfile releases "$RUNNER_TEMP/releases.json" \
-    --slurpfile local "$RUNNER_TEMP/local.json" -f cli/trial/inventory.jq >/dev/null
+  # Only the newest README of the repository can call a version skipped. The checkout may be older.
+  git -C "$dir" show refs/remotes/origin/main:README.md |
+    jq -Rs '[scan("(?<![^\n])Version ([0-9]+\\.[0-9]+\\.[0-9]+) stopped halfway and was skipped\\.") | "v" + .[0]]' > "$RUNNER_TEMP/skipped.json"
+  problems=$(jq -nr --slurpfile tags "$RUNNER_TEMP/tags.json" --slurpfile releases "$RUNNER_TEMP/releases.json" \
+    --slurpfile local "$RUNNER_TEMP/local.json" --argjson skipped "$(cat "$RUNNER_TEMP/skipped.json")" -f cli/trial/inventory.jq)
+  if test -n "$problems"; then
+    while IFS= read -r problem; do printf '::error::%s %s\n' "$repo" "$problem"; done <<< "$problems"
+    exit 1
+  fi
   if jq -e '. == [[]]' "$RUNNER_TEMP/releases.json" >/dev/null; then
     jq -e '. == [[]]' "$RUNNER_TEMP/tags.json" >/dev/null
     expected=unresolved
