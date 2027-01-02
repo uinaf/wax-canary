@@ -24,6 +24,8 @@ The [rehearsal](.github/workflows/rehearse.yml) verifies the pinned release, sim
 
 An empty history must stop with `unresolved`. Once a release exists, the trial verifies its immutable release and signed source. Replaying the released commit must return `skip` without producing a version or notes. A missing release cannot authorize publication.
 
+Every tag needs a release. The only exception is a version that the repository's own README on `main` calls skipped, in a line that starts with `Version X.Y.Z stopped halfway and was skipped.`
+
 ## Release verification
 
 The [release workflow](.github/workflows/release.yml) tests Linux x64, Linux arm64 and macOS arm64. Pull requests use an unsigned test version. On a release push, a separate job signs and notarizes the Mac binary. A fresh Mac verifies the archive with Wax and `codesign`, rejects a different team and identifier, then runs the installed binary.
