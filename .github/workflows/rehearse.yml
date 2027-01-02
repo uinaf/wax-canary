@@ -54,6 +54,8 @@ jobs:
         run: node tools/scripts/wax.ts install-preview
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Prove that a bad release history fails
+        run: bash cli/trial/inventory.sh
       - name: Check both release histories
         run: bash cli/trial/history.sh
         env:
